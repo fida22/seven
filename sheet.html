@@ -12,8 +12,8 @@
 <main>
 <div class="page">
 <h1>Level sheet</h1>
-<p class="soft" style="margin:8px 0 24px">Pick one exercise from your level for each movement. When you reach its target, pick one from the next level.</p>
-<div class="seg four" role="group" aria-label="Sheet tabs"></div>
+<p class="soft" style="margin:8px 0 24px">Pick one exercise from your level for each movement. Hit its target with good form, two sessions in a row, then pick one from the next level.</p>
+<div class="seg" role="group" aria-label="Sheet tabs"></div>
 <div id="body"></div>
 <p style="margin-top:32px"><a href="./">Open the Seven app</a></p>
 </div>
@@ -22,13 +22,13 @@
 <script src="js/engine.js"></script>
 <script src="js/sheet.js"></script>
 <script>
-// a plain beginner state, so the list can show the default starting weights
+// a plain beginner state, for the default targets
 const st = { settings: { weekdays: [6, 0, 2, 3], level: 0, start: '2027-01-01', missing: [], step: {}, bench: {} }, seed: {}, sessions: [] };
-const tabs = { 'All levels': () => SHEET.levels(), 'Day plan': () => [4, 3, 2].map(n => `<h2>${n} days a week</h2>${SHEET.week(n)}`).join(''), 'Exercise list': () => SHEET.list(st) };
+const tabs = { 'Levels': () => SHEET.levels(st), 'Day plan': () => [4, 3, 2].map(n => `<h2>${n} days a week</h2>${SHEET.week(n)}`).join('') };
 const seg = document.querySelector('.seg'), body = document.getElementById('body');
 const show = t => { seg.innerHTML = Object.keys(tabs).map(k => `<button aria-pressed="${k === t}">${k}</button>`).join(''); body.innerHTML = tabs[t](); };
 seg.addEventListener('click', e => { if (e.target.matches('button')) show(e.target.textContent); });
-show('All levels');
+show('Levels');
 </script>
 </body>
 </html>
