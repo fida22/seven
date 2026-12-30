@@ -23,27 +23,13 @@
   const effort = (ex, reps) => ex.time ? reps + ' sec' : reps + (reps === 1 ? ' rep' : ' reps');
 
   // ---------- exercise lists
-  const kindsFor = role => role === 'compound' ? ['compound'] : role === 'accessory' ? ['accessory'] : ['compound', 'accessory'];
-  /* Every option for one slot, easiest first: [{id, level, rank, from}] */
+  const kindOf = (p, id, role) => (role === 'accessory' ? ['accessory', 'compound'] : ['compound', 'accessory']).find(k => D.LEVELS_OF[p][k] && D.LEVELS_OF[p][k].some(l => l.includes(id)));
+  const levelOf = (p, id, role) => { const k = kindOf(p, id, role); return k ? D.LEVELS_OF[p][k].findIndex(l => l.includes(id)) : 0; };
+  const sources = (p, k, id) => ['db', 'gym', 'extra'].filter(s => ((D.LISTS[p][k] || {})[s] || []).includes(id));
+  /* Every option for one slot, easiest first: [{id, level, kind, from, rank}]. Core slots can use either list. */
   function options(p, role) {
-    const out = [], seen = {};
-    for (let lv = 0; lv < 3; lv++) {
-      const here = [];
-      for (const k of kindsFor(role)) {
-        const sec = D.LISTS[p][k]; if (!sec) continue;
-        for (const s of ['db', 'gym', 'extra']) (sec[s] ? sec[s][lv] : []).forEach((id, i, a) => {
-          if (seen[id] !== undefined) { const o = seen[id]; if (!o.from.includes(s)) o.from.push(s); return; }
-          const o = { id, level: lv, pos: a.length > 1 ? i / (a.length - 1) : 0.4, from: [s] };
-          seen[id] = o; here.push(o);
-        });
-      }
-      here.sort((a, b) => a.pos - b.pos);
-      // the chart's own order wins when two of its steps land in the same level
-      const lad = D.LADDERS[p].map(x => x[0]);
-      for (let i = 1; i < lad.length; i++) { const a = here.findIndex(o => o.id === lad[i - 1]), b = here.findIndex(o => o.id === lad[i]); if (a > b && b >= 0) here.splice(a, 0, here.splice(b, 1)[0]); }
-      out.push(...here);
-    }
-    out.forEach((o, i) => { o.rank = i; });
+    const kinds = role === 'compound' || role === 'carry' ? ['compound'] : role === 'accessory' ? ['accessory'] : ['compound', 'accessory'], out = [];
+    for (let level = 0; level < 5; level++) for (const kind of kinds) if (D.LEVELS_OF[p][kind]) D.LEVELS_OF[p][kind][level].forEach(id => out.push({ id, level, kind, from: sources(p, kind, id), rank: out.length }));
     return out;
   }
   const available = (st, id) => !D.EX[id].eq.some(q => (st.settings.missing || []).includes(q));
@@ -53,7 +39,7 @@
     const opts = options(slot.p, slot.role), me = opts.find(o => o.id === slot.ex) || { level: 0, rank: 0 };
     busy = busy || []; taken = taken || [];
     return opts.filter(o => o.id !== slot.ex && !taken.includes(o.id) && available(st, o.id) && !D.EX[o.id].eq.some(q => busy.includes(q)))
-      .map(o => ({ o, s: Math.abs(o.level - me.level) * 10 + Math.abs(o.rank - me.rank) + (o.level > me.level ? 4 : 0) + (D.EX[o.id].anim === (D.EX[slot.ex] || {}).anim ? -1.5 : 0) }))
+      .map(o => ({ o, s: Math.abs(o.level - me.level) * 10 + Math.abs(o.rank - me.rank) * 0.5 + (o.level > me.level ? 4 : 0) + (o.kind === me.kind ? 0 : 3) + (D.EX[o.id].anim === (D.EX[slot.ex] || {}).anim ? -1.5 : 0) }))
       .sort((a, b) => a.s - b.s).map(x => x.o);
   }
 
@@ -64,18 +50,24 @@
     s.forEach((d, i) => { const prev = s[(i + s.length - 1) % s.length], g = (d - prev + 7) % 7 || 7; if (g > gap) { gap = g; best = i; } });
     return s.slice(best).concat(s.slice(0, best));
   }
+  /* The suggestion at a level. If that level is empty, take the nearest easier one. */
+  function pickAt(st, p, kind, level, taken) {
+    const L = D.LEVELS_OF[p][kind], order = [0, 1, 2, 3, 4].sort((a, b) => Math.abs(a - level) - Math.abs(b - level) || a - b);
+    for (const l of order) { const id = L[l].find(x => available(st, x) && !taken.includes(x)); if (id) return id; }
+    return L.flat()[0];
+  }
   function buildPlan(st) {
-    const lv = st.settings.level;
+    const level = D.STARTS[st.settings.level][1], seen = {};
     return D.TEMPLATES[st.settings.weekdays.length].map(line => {
       const taken = [];
       return line.split(' ').map(tok => {
-        const comp = tok.endsWith('*'), p = tok.replace('*', '');
-        const role = comp ? 'compound' : p === 'carry' ? 'carry' : (p === 'rot' || p === 'anti') ? 'core' : 'accessory';
-        let ex = role === 'accessory' ? D.ACCESSORY_PICK[p][lv] : D.LADDERS[p][Math.min(lv, D.LADDERS[p].length - 1)][0];
-        const slot = { p, role, ex };
-        if (!available(st, ex) || taken.includes(ex)) { const a = alternatives(st, slot, [], taken)[0]; if (a) slot.ex = a.id; }
-        taken.push(slot.ex);
-        return slot;
+        const comp = tok.endsWith('*'), p = tok.replace('*', ''), core = p === 'rot' || p === 'anti';
+        const role = comp ? 'compound' : p === 'carry' ? 'carry' : core ? 'core' : 'accessory';
+        // rotation and anti-rotation: compound the first time in the week, accessory the second
+        if (core) seen[p] = (seen[p] || 0) + 1;
+        const kind = role === 'accessory' || (core && seen[p] % 2 === 0) ? 'accessory' : 'compound';
+        const ex = pickAt(st, p, kind, level, taken); taken.push(ex);
+        return { p, role, ex };
       });
     });
   }
@@ -157,21 +149,22 @@
     return Object.assign(base, out);
   }
 
-  // ---------- benchmark for the next exercise
+  // ---------- targets and levels
+  /* The next level up that has something your gym allows: {level, ids}, or null at the top */
   function nextUp(st, slot) {
-    const lad = D.LADDERS[slot.p], i = lad.findIndex(x => x[0] === slot.ex);
-    if (slot.role !== 'accessory' && i >= 0) {
-      for (let j = i + 1; j < lad.length; j++) if (available(st, lad[j][0])) return lad[j][0];
-      return null;
-    }
-    const opts = options(slot.p, slot.role), k = opts.findIndex(o => o.id === slot.ex);
-    const n = opts.slice(k + 1).find(o => available(st, o.id));
-    return n ? n.id : null;
+    const kind = kindOf(slot.p, slot.ex, slot.role); if (!kind) return null;
+    const L = D.LEVELS_OF[slot.p][kind];
+    for (let l = levelOf(slot.p, slot.ex, slot.role) + 1; l < 5; l++) { const ids = L[l].filter(x => available(st, x)); if (ids.length) return { level: l, ids }; }
+    return null;
   }
-  /* Default target for exercises outside the chart: about 50% more than you started with, and at least two jumps */
+  /* Weight to reach: your own number, then the listed target, then about 50% more than you started with */
   function targetKg(st, id) {
-    const ex = D.EX[id], l = load(ex), step = stepOf(st, ex), w = startWeight(st, id);
-    return l.down ? Math.max(0, w - 2 * step) : tidy(Math.max(w + 2 * step, Math.ceil(w * 1.5 / step) * step));
+    const ex = D.EX[id], l = load(ex), step = stepOf(st, ex), w = startWeight(st, id), own = (st.settings.bench || {})[id], set = D.TARGETS[id];
+    if (own !== undefined) return own;
+    if (l.down) return set !== undefined && set < w ? set : Math.max(0, w - 2 * step);
+    if (set !== undefined && set > w) return set;
+    if (!w && ['db', 'db2', 'add'].includes(ex.load)) return 5;
+    return tidy(Math.max(w + 2 * step, Math.ceil(w * 1.5 / step) * step));
   }
   /* Did this session reach the target? A heavier weight for at least the lowest reps counts too. */
   function reached(id, it, r, kg, reps) {
@@ -185,24 +178,15 @@
     return { n };
   }
   function benchmark(st, slot) {
-    const id = slot.ex, ex = D.EX[id], l = load(ex), r = schemeFor(slot.role, id);
-    const step = slot.role === 'accessory' ? null : (D.LADDERS[slot.p].find(x => x[0] === id) || [])[1];
-    const next = nextUp(st, slot), h = history(st, id, true);
-    if (!next) return { next: null, top: true, done: 0, frac: 1, text: 'Hardest step here. Keep adding weight or reps.' };
-    const own = (st.settings.bench || {})[id];
+    const id = slot.ex, ex = D.EX[id], l = load(ex), r = schemeFor(slot.role, id), next = nextUp(st, slot), h = history(st, id, true), side = ex.side ? ' each ' + ex.side : '';
+    if (!next) return { next: null, top: true, done: 0, frac: 1, text: 'Top level. Keep adding weight or reps' };
     if (l.none) { // no weight to add, so go past the usual reps
-      const reps = r.hi + (ex.time ? 15 : 3), e = earned(st, id, r, null, reps), best = h.length ? Math.min(...doneSets(h[0].it).map(s => s.r)) : 0;
-      return { next, done: e.n, ready: e.n >= 2, frac: e.n >= 2 ? 1 : Math.min(1, best / reps) * 0.7 + e.n * 0.15, text: r.sets + ' × ' + effort(ex, reps) + ' with good form' };
+      const reps = D.REPS[id] || r.hi + (ex.time ? 15 : 3), e = earned(st, id, r, null, reps), best = h.length ? Math.min(...doneSets(h[0].it).map(s => s.r)) : 0;
+      return { next, done: e.n, ready: e.n >= 2, frac: e.n >= 2 ? 1 : Math.min(1, best / reps) * 0.7 + e.n * 0.15, text: r.sets + ' × ' + effort(ex, reps) + side };
     }
-    const kg = own !== undefined ? own : step && step.kg !== undefined ? step.kg : targetKg(st, id), e = earned(st, id, r, kg);
-    const text = r.sets + ' × ' + effort(ex, r.hi) + ' at ' + weightText(id, kg), test = step && step.test;
-    if (e.n >= 2 && test) {
-      const ok = ((st.checks || {})[id] || []).some(d => d >= e.date);
-      return { next, kg, done: 2, ready: ok, frac: ok ? 1 : 0.85, text, test, testing: !ok };
-    }
-    const w = h.length ? working(id, h[0].it) : startWeight(st, id), s0 = startWeight(st, id);
+    const kg = targetKg(st, id), e = earned(st, id, r, kg), s0 = startWeight(st, id), w = h.length ? working(id, h[0].it) : s0;
     const f = s0 === kg ? (h.length ? 1 : 0) : Math.max(0, Math.min(1, (w - s0) / (kg - s0)));
-    return { next, kg, done: e.n, ready: e.n >= 2, frac: e.n >= 2 ? 1 : f * 0.7 + e.n * 0.15, text, test };
+    return { next, kg, done: e.n, ready: e.n >= 2, frac: e.n >= 2 ? 1 : f * 0.7 + e.n * 0.15, text: r.sets + ' × ' + effort(ex, r.hi) + side + ' at ' + weightText(id, kg) };
   }
   /* Move every slot that uses this exercise in the same role */
   function advance(st, slot, to) {
@@ -247,5 +231,5 @@
     return out;
   }
 
-  root.ENGINE = { iso, parse, addDays, daysBetween, weightText, effort, options, available, alternatives, orderDays, buildPlan, history, working, schemeFor, hitTop, streak, weekNumber, isEasyWeek, startWeight, suggest, nextUp, benchmark, advance, upcoming, weekStart, covered, bestSet, records, doneSets, stepOf, tidy };
+  root.ENGINE = { iso, parse, addDays, daysBetween, weightText, effort, options, kindOf, levelOf, targetKg, available, alternatives, orderDays, buildPlan, history, working, schemeFor, hitTop, streak, weekNumber, isEasyWeek, startWeight, suggest, nextUp, benchmark, advance, upcoming, weekStart, covered, bestSet, records, doneSets, stepOf, tidy };
 })(typeof window !== 'undefined' ? window : globalThis);

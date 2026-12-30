@@ -1,7 +1,7 @@
 /* Exercise library.
-   LISTS keeps the guide's own sections (compound / accessory, dumbbell / gym).
-   Inside each section, "|" splits Beginner | Intermediate | Advanced, easiest first.
-   To add an exercise: add a line to EX, then put its id in LISTS. */
+   LISTS says which section of the guide each exercise comes from (compound / accessory, dumbbell / gym).
+   LEVELS_OF says how hard it is: "|" splits Level 1 | 2 | 3 | 4 | 5. The first one in each level is the suggestion.
+   To add an exercise: add a line to EX, then put its id in both LISTS and LEVELS_OF. */
 (function (root) {
   const PATTERNS = {
     squat: { name: 'Squat', group: 'squat' },
@@ -16,7 +16,9 @@
     carry: { name: 'Carry', group: 'carry' }
   };
   const GROUPS = [['squat', 'Squat'], ['hinge', 'Hinge'], ['lunge', 'Lunge'], ['push', 'Push'], ['pull', 'Pull'], ['rotation', 'Rotation'], ['carry', 'Carry']];
-  const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+  const LEVELS = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'];
+  /* The three choices at setup, and the level each one starts on (0 = Level 1) */
+  const STARTS = [['Beginner', 0], ['Intermediate', 2], ['Advanced', 3]];
 
   const EQUIP = {
     db: 'Dumbbells', kb: 'Kettlebells', bar: 'Barbell', rack: 'Squat rack', bench: 'Bench', box: 'Box or step',
@@ -152,8 +154,8 @@
   e('incline-push-up', 'Incline push-up', 'pushup', { hands: 34 }, '', 'bw', 0, 'Hands on a bar or bench. The lower the bar, the harder it is.');
   e('db-floor-press', 'DB floor press', 'bench', { floor: 1, load: 'db' }, 'db', 'db2', 5, 'Lie on the floor. Upper arms touch down softly, then press.');
   e('flat-db-press', 'Flat DB bench press', 'bench', { load: 'db' }, 'db bench', 'db2', 5, 'Shoulder blades pulled together. Lower to the sides of your chest.');
-  e('incline-db-press', 'Incline DB bench press', 'bench', { load: 'db', incline: 1 }, 'db bench', 'db2', 5, 'Bench at about 30–45°. Works the upper chest more.');
-  e('sa-db-bench', 'Single-arm DB bench press', 'bench', { load: 'db', single: 1 }, 'db bench', 'db', 5, 'One weight only. Keep both shoulders and hips on the bench.', S);
+  e('incline-db-press', 'Incline DB bench press', 'bench', { load: 'db', incline: 1 }, 'db bench', 'db2', 6, 'Bench at about 30–45°. Works the upper chest more.');
+  e('sa-db-bench', 'Single-arm DB bench press', 'bench', { load: 'db', single: 1 }, 'db bench', 'db', 8, 'One weight only. Keep both shoulders and hips on the bench.', S);
   e('weighted-push-up', 'Weighted push-up (DB on back)', 'pushup', { plate: 1 }, 'db', 'add', 2.5, 'Ask someone to place the weight between your shoulder blades.');
   e('push-up', 'Full push-up', 'pushup', {}, '', 'bw', 0, 'Straight line from head to heels, chest close to the floor.');
   e('smith-bench', 'Smith machine bench press', 'bench', { load: 'bar', smith: 1 }, 'smith bench', 'mach', 5, 'Line the bar up with the middle of your chest.');
@@ -164,7 +166,7 @@
   e('dips', 'Dips (forward lean)', 'dips', {}, 'dip', 'bw', 0, 'Lean forward a little. Stop when your upper arms are level with the floor.');
   e('svend', 'DB Svend press', 'svend', {}, 'db', 'db', 3, 'Squeeze the weight between your palms and push it straight out.');
   e('sa-floor-press', 'Single-arm DB floor press', 'bench', { floor: 1, load: 'db', single: 1 }, 'db', 'db', 5, 'One weight only. Do not let your body roll.', S);
-  e('alt-db-bench', 'Alternating DB bench press', 'bench', { load: 'db', alt: 1 }, 'db bench', 'db2', 5, 'One arm stays up while the other lowers and presses.');
+  e('alt-db-bench', 'Alternating DB bench press', 'bench', { load: 'db', alt: 1 }, 'db bench', 'db2', 6, 'One arm stays up while the other lowers and presses.');
   e('deficit-push-up', 'Deficit push-up', 'pushup', { deficit: 1 }, 'plate', 'bw', 0, 'Hands on plates or blocks so your chest can go lower.');
   e('archer-push-up', 'Archer push-up', 'pushup', { archer: 1 }, '', 'bw', 0, 'Lower toward one hand while the other arm stays straight.', S);
   e('trx-press', 'TRX chest press', 'pushup', { trx: 1, hands: 44 }, 'trx', 'bw', 0, 'Walk your feet back to make it harder. Body stays straight.');
@@ -250,7 +252,7 @@
   e('dead-bug', 'Dead bug (with DB)', 'deadbug', {}, '', 'db', 0, 'Keep your lower back pressed into the floor.', Object.assign({ zero: 'Bodyweight' }, S));
   e('body-saw', 'Body saw', 'bodysaw', {}, 'slider', 'bw', 0, 'Forearm plank with feet on sliders. Rock slowly back and forward.');
   e('hk-pallof', 'Half-kneeling Pallof press (cable)', 'pallof', { base: 'half' }, 'cable', 'cable', 5, 'The knee nearest the machine is up. Press straight out.', S);
-  e('tk-pallof', 'Tall-kneeling Pallof press (cable)', 'pallof', { base: 'tall' }, 'cable', 'cable', 5, 'Both knees down, glutes tight.', S);
+  e('tk-pallof', 'Tall-kneeling Pallof press (cable)', 'pallof', { base: 'tall' }, 'cable', 'cable', 10, 'Both knees down, glutes tight.', S);
   e('cable-dead-bug', 'Cable dead bug', 'deadbug', { cable: 1 }, 'cable', 'cable1', 5, 'Hold the cable still above your chest while your legs move.', S);
   e('stir-the-pot', 'Stir-the-pot (stability ball)', 'stir', {}, 'ball', 'bw', 0, 'Forearms on the ball. Draw slow, small circles.', S);
   e('loaded-side-plank', 'Side plank (loaded)', 'sideplank', { load: 1 }, 'db', 'db', 3, 'Rest a dumbbell on your top hip.', ST);
@@ -276,136 +278,153 @@
   const LISTS = {
     squat: {
       compound: {
-        db: 'db-box-squat goblet-squat db-sumo-squat | heels-goblet db-front-rack-squat |',
-        gym: 'leg-press belt-squat | hack-squat box-squat ssb-squat | back-squat front-squat',
-        extra: '| | zercher-squat'
+        db: 'db-box-squat goblet-squat db-sumo-squat heels-goblet db-front-rack-squat',
+        gym: 'leg-press belt-squat hack-squat box-squat ssb-squat back-squat front-squat',
+        extra: 'zercher-squat'
       },
       accessory: {
-        db: 'tempo-goblet | paused-heels-goblet goblet-15 b-stance-goblet | goblet-cossack',
-        gym: '| smith-b-stance tempo-back-squat pause-back-squat | squat-15 pin-squat ffe-front-squat'
+        db: 'tempo-goblet paused-heels-goblet goblet-15 b-stance-goblet goblet-cossack',
+        gym: 'smith-b-stance tempo-back-squat pause-back-squat squat-15 pin-squat ffe-front-squat'
       }
     },
     hinge: {
       compound: {
-        db: 'db-hip-thrust db-sumo-deadlift db-deadlift | db-rdl | kb-swing',
-        gym: 'pull-through hip-thrust | trap-deadlift rdl sumo-deadlift | deadlift stiff-deadlift good-morning',
-        extra: 'glute-bridge | |'
+        db: 'db-hip-thrust db-sumo-deadlift db-deadlift db-rdl kb-swing',
+        gym: 'pull-through hip-thrust trap-deadlift rdl sumo-deadlift deadlift stiff-deadlift good-morning',
+        extra: 'glute-bridge'
       },
       accessory: {
-        db: 'kb-deadlift | b-stance-rdl sl-db-thrust | sl-rdl hip-airplane',
-        gym: 'back-ext | ball-curl b-stance-bar-rdl sl-thrust-bench | sl-cable-rdl nordic'
+        db: 'kb-deadlift b-stance-rdl sl-db-thrust sl-rdl hip-airplane',
+        gym: 'back-ext ball-curl b-stance-bar-rdl sl-thrust-bench sl-cable-rdl nordic'
       }
     },
     lunge: {
       compound: {
-        db: 'db-step-up | ffe-split db-reverse-lunge db-lateral-lunge | db-walking-lunge db-bulgarian',
-        gym: '| smith-reverse-lunge bar-step-up | sl-hack bar-walking-lunge bar-bulgarian',
-        extra: '| split-squat |'
+        db: 'db-step-up ffe-split db-reverse-lunge db-lateral-lunge db-walking-lunge db-bulgarian',
+        gym: 'smith-reverse-lunge bar-step-up sl-hack bar-walking-lunge bar-bulgarian',
+        extra: 'split-squat'
       },
       accessory: {
-        db: 'box-step-over | slider-lunge curtsy deficit-lunge | tempo-bulgarian skater-squat',
-        gym: 'step-down | slider-lunge cable-curtsy | atg-split pistol'
+        db: 'box-step-over slider-lunge curtsy deficit-lunge tempo-bulgarian skater-squat',
+        gym: 'step-down slider-lunge cable-curtsy atg-split pistol'
       }
     },
     vpush: {
       compound: {
-        db: 'seated-db-press | hk-db-press standing-db-press sa-db-press | db-z-press',
-        gym: 'landmine-press sa-landmine-press | seated-bar-press strict-press | push-press'
+        db: 'seated-db-press hk-db-press standing-db-press sa-db-press db-z-press',
+        gym: 'landmine-press sa-landmine-press seated-bar-press strict-press push-press'
       },
       accessory: {
-        db: 'hk-sa-db-press tk-db-press | arnold-press | sa-z-press bottoms-up-press',
-        gym: 'hk-landmine-press hk-cable-press | tk-landmine-press | pike-push-up hspu'
+        db: 'hk-sa-db-press tk-db-press arnold-press sa-z-press bottoms-up-press',
+        gym: 'hk-landmine-press hk-cable-press tk-landmine-press pike-push-up hspu'
       }
     },
     hpush: {
       compound: {
-        db: 'db-floor-press flat-db-press | incline-db-press sa-db-bench | weighted-push-up',
-        gym: 'smith-bench low-landmine | bench-press incline-bench close-grip-bench | dips',
-        extra: 'incline-push-up | | push-up'
+        db: 'db-floor-press flat-db-press incline-db-press sa-db-bench weighted-push-up',
+        gym: 'smith-bench low-landmine bench-press incline-bench close-grip-bench dips',
+        extra: 'incline-push-up push-up'
       },
       accessory: {
-        db: 'svend | sa-floor-press alt-db-bench | deficit-push-up archer-push-up',
-        gym: 'trx-press | sa-cable-press | decline-push-up push-up-row archer-feet-up',
-        extra: 'incline-push-up | |'
+        db: 'svend sa-floor-press alt-db-bench deficit-push-up archer-push-up',
+        gym: 'trx-press sa-cable-press decline-push-up push-up-row archer-feet-up',
+        extra: 'incline-push-up'
       }
     },
     vpull: {
       compound: {
-        db: 'band-pulldown | | neutral-pull-up chin-up pull-up',
-        gym: 'lat-pulldown | | neutral-pull-up chin-up pull-up weighted-pull-up',
-        extra: '| assisted-pull-up |'
+        db: 'band-pulldown neutral-pull-up chin-up pull-up',
+        gym: 'lat-pulldown neutral-pull-up chin-up pull-up weighted-pull-up',
+        extra: 'assisted-pull-up'
       },
       accessory: {
-        db: 'sa-band-pulldown | scap-pull-up band-pull-up ecc-chin-up |',
-        gym: 'hk-cable-pulldown sa-lat-pulldown | scap-pull-up | tempo-pull-up archer-pull-up'
+        db: 'sa-band-pulldown scap-pull-up band-pull-up ecc-chin-up',
+        gym: 'hk-cable-pulldown sa-lat-pulldown scap-pull-up tempo-pull-up archer-pull-up'
       }
     },
     hpull: {
       compound: {
-        db: 'chest-db-row sa-db-row | bent-db-row inverted-row |',
-        gym: 'chest-row-machine seated-row | landmine-row t-bar-row inverted-row | barbell-row pendlay-row'
+        db: 'chest-db-row sa-db-row bent-db-row inverted-row',
+        gym: 'chest-row-machine seated-row landmine-row t-bar-row inverted-row barbell-row pendlay-row'
       },
       accessory: {
-        db: 'kneel-db-row bench-row-3pt | bird-dog-row | plank-row renegade-row',
-        gym: 'hk-cable-row | sa-cable-row meadows-row bird-dog-cable-row | feet-up-row'
+        db: 'kneel-db-row bench-row-3pt bird-dog-row plank-row renegade-row',
+        gym: 'hk-cable-row sa-cable-row meadows-row bird-dog-cable-row feet-up-row'
       }
     },
     rot: {
       compound: {
-        db: 'russian-twist db-rotation | db-woodchop db-haybaler | db-punch',
-        gym: 'cable-rotation | cable-woodchop cable-lift landmine-180 | rot-slam wall-throw',
-        extra: '| hip-dips |'
+        db: 'russian-twist db-rotation db-woodchop db-haybaler db-punch',
+        gym: 'cable-rotation cable-woodchop cable-lift landmine-180 rot-slam wall-throw',
+        extra: 'hip-dips'
       },
       accessory: {
-        db: 'hk-db-rotation tk-db-rotation | db-chop side-plank-reach |',
-        gym: 'band-rotation hk-cable-chop | tk-cable-chop lying-landmine |'
+        db: 'hk-db-rotation tk-db-rotation db-chop side-plank-reach',
+        gym: 'band-rotation hk-cable-chop tk-cable-chop lying-landmine'
       }
     },
     anti: {
       compound: {
-        db: 'band-pallof sa-farmer suitcase | plank-tap sa-overhead-carry | renegade-row',
-        gym: 'pallof-press | sa-cable-row sa-landmine-anti bird-dog-cable-row | renegade-row',
-        extra: 'overhead-march | side-plank |'
+        db: 'band-pallof sa-farmer suitcase plank-tap sa-overhead-carry renegade-row',
+        gym: 'pallof-press sa-cable-row sa-landmine-anti bird-dog-cable-row renegade-row',
+        extra: 'overhead-march side-plank'
       },
       accessory: {
-        db: 'bird-dog hk-band-pallof pallof-hold | dead-bug | body-saw',
-        gym: 'hk-pallof tk-pallof | cable-dead-bug loaded-side-plank | stir-the-pot'
+        db: 'bird-dog hk-band-pallof pallof-hold dead-bug body-saw',
+        gym: 'hk-pallof tk-pallof cable-dead-bug loaded-side-plank stir-the-pot'
       }
     },
     carry: {
       compound: {
-        db: 'farmer bear-hug db-suitcase | db-rack-carry kb-rack-walk | waiter mixed-carry kb-bottoms-walk',
-        gym: 'sled-push sled-drag trap-carry | plate-pinch sandbag-carry kb-rack-heavy | zercher-carry yoke'
+        db: 'farmer bear-hug db-suitcase db-rack-carry kb-rack-walk waiter mixed-carry kb-bottoms-walk',
+        gym: 'sled-push sled-drag trap-carry plate-pinch sandbag-carry kb-rack-heavy zercher-carry yoke'
       }
     }
   };
 
-  /* The beginner-to-advanced chart. Each step says what earns the next one:
-     kg   = every set at the top of the rep range with this weight, two sessions in a row
-     test = one extra check you tick off yourself, only offered after the weight is earned */
-  const LADDERS = {
-    squat: [['goblet-squat', { kg: 12 }], ['leg-press', { kg: 60 }], ['back-squat', { kg: 35 }], ['zercher-squat']],
-    hinge: [['glute-bridge', { kg: 10 }], ['hip-thrust', { kg: 40 }], ['rdl', { kg: 40 }], ['deadlift']],
-    lunge: [['db-step-up', { kg: 5 }], ['split-squat', { kg: 6 }], ['db-reverse-lunge', { kg: 8 }], ['db-walking-lunge']],
-    vpush: [['landmine-press', { kg: 5 }], ['standing-db-press', { kg: 8 }], ['push-press']],
-    hpush: [['incline-push-up', { kg: 0 }], ['flat-db-press', { kg: 10, test: '3 × 10 push-ups with your hands on a low bar, about knee height' }], ['push-up']],
-    vpull: [['lat-pulldown', { kg: 30 }], ['assisted-pull-up', { kg: 10 }], ['pull-up']],
-    hpull: [['sa-db-row', { kg: 12 }], ['barbell-row']],
-    carry: [['farmer', { kg: 12 }], ['db-suitcase', { kg: 12 }], ['waiter']],
-    rot: [['russian-twist', { kg: 5 }], ['hip-dips', { kg: 0 }], ['cable-woodchop']],
-    anti: [['overhead-march', { kg: 4 }], ['side-plank', { kg: 0 }], ['pallof-press']]
+  const LEVELS_OF = {
+    squat: {
+      compound: 'leg-press goblet-squat db-box-squat | heels-goblet db-sumo-squat belt-squat hack-squat | box-squat db-front-rack-squat ssb-squat | back-squat front-squat | zercher-squat',
+      accessory: 'tempo-goblet | goblet-15 paused-heels-goblet | b-stance-goblet smith-b-stance | pause-back-squat tempo-back-squat goblet-cossack | squat-15 pin-squat ffe-front-squat' },
+    hinge: {
+      compound: 'db-hip-thrust pull-through db-sumo-deadlift glute-bridge | hip-thrust db-rdl db-deadlift | rdl trap-deadlift | deadlift sumo-deadlift kb-swing | stiff-deadlift good-morning',
+      accessory: 'kb-deadlift back-ext | b-stance-rdl sl-db-thrust sl-thrust-bench | ball-curl b-stance-bar-rdl | sl-rdl sl-cable-rdl | nordic hip-airplane' },
+    lunge: {
+      compound: 'db-step-up | db-reverse-lunge split-squat ffe-split smith-reverse-lunge | db-walking-lunge db-lateral-lunge bar-step-up | db-bulgarian sl-hack bar-walking-lunge | bar-bulgarian',
+      accessory: 'box-step-over | curtsy slider-lunge step-down | deficit-lunge cable-curtsy | atg-split tempo-bulgarian | skater-squat pistol' },
+    vpush: {
+      compound: 'seated-db-press landmine-press | hk-db-press sa-landmine-press | standing-db-press sa-db-press seated-bar-press | strict-press push-press | db-z-press',
+      accessory: 'hk-sa-db-press hk-landmine-press | tk-db-press hk-cable-press | arnold-press tk-landmine-press | sa-z-press bottoms-up-press pike-push-up | hspu' },
+    hpush: {
+      compound: 'flat-db-press db-floor-press smith-bench incline-push-up | incline-db-press low-landmine | bench-press sa-db-bench | incline-bench close-grip-bench push-up | dips weighted-push-up',
+      accessory: 'trx-press svend incline-push-up | sa-cable-press sa-floor-press | alt-db-bench | decline-push-up deficit-push-up push-up-row | archer-push-up archer-feet-up' },
+    vpull: {
+      compound: 'lat-pulldown band-pulldown | | assisted-pull-up | chin-up neutral-pull-up | pull-up weighted-pull-up',
+      accessory: 'hk-cable-pulldown sa-band-pulldown | sa-lat-pulldown scap-pull-up | band-pull-up ecc-chin-up | tempo-pull-up | archer-pull-up' },
+    hpull: {
+      compound: 'sa-db-row seated-row chest-row-machine chest-db-row | bent-db-row | t-bar-row landmine-row inverted-row | barbell-row | pendlay-row',
+      accessory: 'bench-row-3pt kneel-db-row hk-cable-row | sa-cable-row | bird-dog-row bird-dog-cable-row meadows-row | feet-up-row plank-row | renegade-row' },
+    rot: {
+      compound: 'cable-rotation db-rotation russian-twist | cable-woodchop cable-lift db-woodchop hip-dips | landmine-180 db-haybaler rot-slam wall-throw | db-punch |',
+      accessory: 'hk-db-rotation band-rotation | hk-cable-chop tk-db-rotation db-chop | tk-cable-chop side-plank-reach | lying-landmine |' },
+    anti: {
+      compound: 'pallof-press band-pallof overhead-march | suitcase sa-farmer side-plank | plank-tap sa-cable-row sa-overhead-carry | sa-landmine-anti bird-dog-cable-row | renegade-row',
+      accessory: 'bird-dog hk-pallof hk-band-pallof | dead-bug tk-pallof pallof-hold | cable-dead-bug loaded-side-plank | body-saw | stir-the-pot' },
+    carry: {
+      compound: 'farmer trap-carry sled-push sled-drag | db-suitcase bear-hug plate-pinch | db-rack-carry kb-rack-walk sandbag-carry | waiter kb-rack-heavy zercher-carry | mixed-carry kb-bottoms-walk yoke' }
   };
 
-  /* First accessory to suggest at each level */
-  const ACCESSORY_PICK = {
-    squat: ['tempo-goblet', 'goblet-15', 'squat-15'],
-    hinge: ['kb-deadlift', 'b-stance-rdl', 'sl-rdl'],
-    lunge: ['box-step-over', 'curtsy', 'skater-squat'],
-    vpush: ['hk-sa-db-press', 'arnold-press', 'bottoms-up-press'],
-    hpush: ['trx-press', 'alt-db-bench', 'deficit-push-up'],
-    vpull: ['hk-cable-pulldown', 'scap-pull-up', 'tempo-pull-up'],
-    hpull: ['bench-row-3pt', 'bird-dog-row', 'renegade-row']
+  /* Weight that earns the next level. Anything not listed needs about 50% more than its starting weight. */
+  const TARGETS = {
+    'leg-press': 60, 'goblet-squat': 12, 'back-squat': 35, 'tempo-goblet': 12, 'hip-thrust': 40, 'rdl': 40, 'kb-deadlift': 20,
+    'db-step-up': 5, 'db-reverse-lunge': 8, 'split-squat': 6, 'box-step-over': 5, 'landmine-press': 5, 'standing-db-press': 8,
+    'seated-bar-press': 25, 'strict-press': 25, 'hk-sa-db-press': 6, 'bottoms-up-press': 8, 'flat-db-press': 10, 'incline-db-press': 10,
+    'sa-db-bench': 12, 'alt-db-bench': 10, 'lat-pulldown': 30, 'assisted-pull-up': 10, 'hk-cable-pulldown': 15, 'sa-db-row': 10, 'bent-db-row': 10,
+    'bench-row-3pt': 8, 'hk-cable-row': 15, 'cable-woodchop': 20, 'pallof-press': 20, 'hk-pallof': 20, 'tk-pallof': 20,
+    'farmer': 12, 'kb-rack-walk': 12, 'kb-rack-heavy': 16
   };
+  /* Bodyweight moves where 3 extra reps per set would be too much to ask */
+  const REPS = { 'neutral-pull-up': 8, 'chin-up': 8, 'ecc-chin-up': 8, 'tempo-pull-up': 8, 'pistol': 8 };
 
   /* Weekly layouts from the guide. * marks the two compounds. */
   const TEMPLATES = {
@@ -440,9 +459,10 @@
     hpull: 'Mid-back, lats, rear delts', rot: 'Obliques, deep core, hips', anti: 'Deep core, obliques, glutes', carry: 'Grip, core, posterior chain'
   };
 
-  // Parse the list strings into [[ids],[ids],[ids]]
+  // Turn the strings above into lists
   for (const p in LISTS) for (const k in LISTS[p]) for (const s in LISTS[p][k])
-    LISTS[p][k][s] = LISTS[p][k][s].split('|').map(x => x.trim().split(/\s+/).filter(Boolean));
+    LISTS[p][k][s] = LISTS[p][k][s].replace(/\|/g, ' ').trim().split(/\s+/).filter(Boolean);
+  for (const p in LEVELS_OF) for (const k in LEVELS_OF[p]) LEVELS_OF[p][k] = LEVELS_OF[p][k].split('|').map(x => x.trim().split(/\s+/).filter(Boolean));
 
-  root.DATA = { PATTERNS, GROUPS, LEVELS, EQUIP, LOADS, EX, LISTS, LADDERS, ACCESSORY_PICK, TEMPLATES, ROLES, CUES, MUSCLES };
+  root.DATA = { PATTERNS, GROUPS, LEVELS, STARTS, EQUIP, LOADS, EX, LISTS, LEVELS_OF, TARGETS, REPS, TEMPLATES, ROLES, CUES, MUSCLES };
 })(typeof window !== 'undefined' ? window : globalThis);

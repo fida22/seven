@@ -10,7 +10,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step, no account, no serv
 3. Open **Settings > Pages**. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`. Save.
 4. After a minute or two the app is at `https://YOUR-USERNAME.github.io/seven/`.
 
-Do not upload your starting plan or backup files. They hold your personal weights, and a public repository is visible to everyone.
+Do not upload your starting plan, your backup files or the original guide PDF, because a public repository is visible to everyone. In the app, you can add your own copy of the original guide under **Settings > Guides**. It stays on that device.
 
 ## Put it on your phone
 
@@ -38,7 +38,11 @@ Then open `http://localhost:8000`. Opening `index.html` directly also works, jus
 | More than 14 days since you did it | About 10% less |
 | Every 8th week | One set less and about 15% less weight |
 
-An exercise unlocks the next one when you reach its target weight for every rep, two sessions in a row. The starting weight never unlocks anything: outside the chart, the target is about 50% more than you started with. Bodyweight moves need 3 extra reps per set. You choose whether to move up, and you can change any target weight in the app.
+## Levels
+
+Every exercise has a level from 1 to 5 within its movement. Do one exercise from your level, reach its target weight for every rep two sessions in a row, then pick one from the next level. Targets are in `TARGETS` in `js/data.js`. Anything not listed there needs about 50% more than its starting weight, and bodyweight moves need 3 extra reps per set. You can change any target in the app. **Settings > Level sheet** shows the whole list.
+
+Rotation and anti-rotation use a compound the first time in the week and an accessory the second time.
 
 ## Files
 
@@ -47,9 +51,13 @@ An exercise unlocks the next one when you reach its target weight for every rep,
 | `js/data.js` | Every exercise, level, target, equipment and weekly layout. Start here to change things |
 | `css/styles.css` | Fonts and colours are at the top |
 | `js/engine.js` | The training rules: suggestions, unlocking, calendar |
+| `sheet.html`, `js/sheet.js` | The level sheet in one table. The app shows it too |
 | `js/figures.js` | The animated figures |
 | `js/app.js` | Screens and taps |
 | `js/store.js` | Saving, loading and checking backup files |
+| `guide.pdf` | The Seven guide, made from the app's own data |
+| `tools/guide.html` | Rebuilds `guide.pdf`: open it through a local server in Chrome, then Print > Save as PDF. If your site has another address, change `APP` in it first |
+| `vendor/` | PDF.js, which shows PDFs inside the app |
 | `sw.js` | Offline support |
 | `tests/engine.test.js` | Tests for the rules. Run `node tests/engine.test.js` |
 
@@ -58,5 +66,4 @@ An exercise unlocks the next one when you reach its target weight for every rep,
 Exercise lists and weekly layouts follow "The Seven Movement Patterns" by Champion Coaching.
 Levels, targets, starting weights and drawings were made for this app. General guidance, not medical advice.
 Fonts: Gabarito and Figtree, SIL Open Font License (`fonts/OFL-*.txt`).
-
-
+PDF viewer: PDF.js by Mozilla, Apache License 2.0 (`vendor/LICENSE-pdfjs.txt`).

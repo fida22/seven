@@ -52,7 +52,7 @@ a { color: var(--link); }
 .group { font: 600 16px/1.2 var(--text); color: var(--soft); margin: 26px 0 10px; } h2 + .group { margin-top: 0; }
 .list { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 22px; overflow: hidden; }
 .list > li + li { border-top: 1px solid var(--line); }
-.line { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; width: 100%; min-height: 76px; padding: 12px 18px 12px 12px; background: none; border: 0; text-align: start; } .line.plain { grid-template-columns: 1fr auto; padding-inline-start: 18px; min-height: 66px; }
+.line { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; width: 100%; min-height: 76px; padding: 12px 18px 12px 12px; background: none; border: 0; text-align: start; } .line.plain { grid-template-columns: 1fr auto; column-gap: 18px; padding-inline-start: 18px; min-height: 66px; }
 .thumb { width: 60px; height: 52px; border-radius: 14px; background: var(--t, var(--field)); display: grid; place-items: center; overflow: hidden; } .thumb canvas { width: 60px; aspect-ratio: 5/4; }
 .line b { display: block; font-weight: 600; line-height: 1.3; } .line small { color: var(--soft); font-size: 15px; line-height: 1.4; display: block; }
 .amt { text-align: end; font: 600 17px/1.25 var(--display); font-variant-numeric: tabular-nums; } .amt small { font-family: var(--text); font-weight: 400; }
@@ -92,6 +92,18 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--bg); width:
 .inp, select { width: 100%; min-height: 52px; border: 0; border-radius: 16px; background: var(--card); padding: 8px 16px; font-size: 17px; box-shadow: inset 0 0 0 1.5px var(--line); } label.lab { display: block; font-weight: 600; margin: 22px 0 8px; }
 .checks label { display: flex; gap: 14px; align-items: center; min-height: 52px; } input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--good); flex: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips label { position: relative; } .chips input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; } .chips span { display: block; padding: 11px 16px; border-radius: 22px; background: var(--accessory-t); font-size: 15px; font-weight: 600; } .chips input:not(:checked) + span { background: none; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--soft); text-decoration: line-through; font-weight: 500; } .chips input:focus-visible + span { outline: 3px solid var(--go); outline-offset: 2px; }
+
+.pdfpage { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #fff; margin: 0 0 14px; scroll-margin-top: 12px; } .pdfpage canvas { display: block; width: 100%; height: 100%; } .pdfpage .hit { position: absolute; border: 0; background: none; padding: 0; min-height: 0; border-radius: 8px; }
+
+/* The level sheet: scrolls inside its own frame, so the headings stay in view */
+.sheet-scroll { overflow: auto; max-height: calc(100dvh - 190px); min-height: 260px; background: var(--card); margin-inline: -20px; border-block: 1px solid var(--line); overscroll-behavior-x: contain; } @media (min-width: 640px) { .sheet-scroll { border: 1px solid var(--line); border-radius: 16px; } }
+@media (min-width: 900px) { .sheet-scroll { width: min(1200px, 100vw - 48px); margin-inline: calc(50% - min(1200px, 100vw - 48px) / 2); } }
+.sheet { width: auto; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; line-height: 1.35; } .sheet tr + tr { border: 0; } .sheet th, .sheet td, .sheet td:last-child { text-align: start; vertical-align: top; padding: 10px 12px; border: solid var(--line); border-width: 0 1px 1px 0; max-width: 240px; min-width: 52px; background: var(--card); }
+.sheet thead th { position: sticky; top: 0; z-index: 2; background: var(--accessory-t); font: 600 15px/1.25 var(--text); white-space: nowrap; } .sheet .fill { background: var(--t); } .sheet td:has(button), .sheet:not(.week):not(.grid) td:nth-child(4):not(:has(button)) { min-width: 168px; }
+.sheet.grid td { min-width: 162px; } .sheet.grid th:first-child { position: sticky; inset-inline-start: 0; z-index: 1; min-width: 108px; max-width: 108px; } .sheet.grid thead th:first-child { z-index: 3; } .sheet.grid tbody th { font-weight: 600; background: var(--t); }
+.sheet ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .sheet button { border: 0; background: none; padding: 3px 0; text-align: start; color: inherit; } .sheet .now, .sheet .now button { font-weight: 700; color: var(--link); } .sheet td span { color: var(--soft); }
+.sheet.week td { min-width: 138px; font-weight: 600; } .sheet.week td[class] { background: var(--t); } .sheet.week td:first-child, .sheet.week th:first-child { min-width: 58px; font-weight: 400; } .sheet input { display: block; margin: 0 auto; }
+.seg.four { overflow-x: auto; } .seg.four { padding: 4px; gap: 2px; } .seg.four button { flex: 1 0 auto; padding-inline: 8px; font-size: 14px; white-space: nowrap; }
 
 /* Progress */
 .chart { position: relative; background: var(--card); border-radius: 22px; padding: 16px 12px 10px; margin: 12px 0; } .chart svg { display: block; width: 100%; height: 220px; touch-action: pan-y; } .chart text { font: 500 13px var(--text); fill: var(--soft); font-variant-numeric: tabular-nums; } .chart text.v { fill: var(--ink); font-weight: 700; }

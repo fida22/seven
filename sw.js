@@ -1,7 +1,7 @@
 /* Offline support: use the network when it answers quickly, otherwise the saved copy.
    If you add a file to the app, add it to FILES and change VERSION. */
-const VERSION = 'seven-3';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/styles.css', 'js/data.js', 'js/engine.js', 'js/figures.js', 'js/store.js', 'js/app.js', 'fonts/gabarito.woff2', 'fonts/figtree.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
+const VERSION = 'seven-7';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/styles.css', 'js/data.js', 'js/engine.js', 'js/figures.js', 'js/store.js', 'js/sheet.js', 'sheet.html', 'js/app.js', 'fonts/gabarito.woff2', 'fonts/figtree.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png', 'guide.pdf', 'vendor/pdf.js', 'vendor/pdf.worker.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('seven-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
