@@ -58,3 +58,5 @@ An exercise unlocks the next one when you reach its target weight for every rep,
 Exercise lists and weekly layouts follow "The Seven Movement Patterns" by Champion Coaching.
 Levels, targets, starting weights and drawings were made for this app. General guidance, not medical advice.
 Fonts: Gabarito and Figtree, SIL Open Font License (`fonts/OFL-*.txt`).
+
+
