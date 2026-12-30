@@ -19,6 +19,8 @@ Do not upload your starting plan, your backup files or the original guide PDF, b
 3. Open it from the Home Screen icon **before** loading your file. On iPhone, the installed app keeps its data separate from Safari.
 4. On the first screen, tap **Choose file** and pick your starting plan.
 
+The app looks for a new version each time you open it, and **Settings > Check for updates** does it on demand. For phones to notice an update, change `VERSION` in `sw.js` before you push.
+
 After the first visit it opens without a signal. Only the video button needs internet.
 
 ## Run it on a computer

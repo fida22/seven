@@ -25,6 +25,7 @@
   const save = () => { if (!STORE.save(st) && !save.told) { save.told = 1; toast('This browser is not saving your data'); } };
 
   // ---------- small helpers
+  let swReg = null, version = 0;
   let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
   function openSheet(title, body, keep) { sheet.innerHTML = `<div class="shead"><h2 id="sheet-title">${title}</h2><button class="text" data-a="close">Close</button></div><div class="sbody">${body}</div>`; if (!sheet.open) sheet.showModal(); if (!keep) $('.sbody', sheet).scrollTop = 0; figures(sheet); }
   const closeSheet = () => { if (sheet.open) sheet.close(); };
@@ -56,7 +57,8 @@
     app.innerHTML = ({ today: vToday, plan: vPlan, progress: vProgress, settings: vSettings, setup: vSetup, workout: vWorkout, done: vDone, guide: vGuide, pdf: vPdf }[tab])();
     app.className = tab === 'workout' ? 'wide' : ''; tabs(); figures(app); if (tab === 'progress') wireChart(app); if (tab === 'pdf') showPdf(); scrollTo(0, keep ? y : 0);
   }
-  const go = t => { $('#toast').classList.remove('on'); tab = t; editing = null; render(); };
+  let updateReady = false; // a new version arrived during a workout, so wait until it is over
+  const go = t => { if (updateReady && t !== 'workout' && t !== 'done') { save(); location.reload(); return; } $('#toast').classList.remove('on'); tab = t; editing = null; render(); };
 
   // ---------- today
   function vToday() {
@@ -271,7 +273,7 @@
     return `<div class="page"><h1>Settings</h1><h2>Level sheet</h2><ul class="list"><li><button class="line plain" data-a="guide" data-v="week"><span><b>Open the sheet</b><small>Day plan, targets, all levels and exercise list</small></span><small>Open</small></button></li></ul>${window.SEVEN_PREVIEW ? '' : vPdfCard()}<h2>My gym</h2><details class="fold"><summary>${m ? plural(m, 'item') + ' missing' : 'All equipment available'}</summary><p class="small soft">Tap anything your gym does not have. Those exercises get hidden and your plan updates.</p><div class="chips">${Object.keys(D.EQUIP).map(q => `<label><input type="checkbox" data-c="equip" value="${q}" ${st.settings.missing.includes(q) ? '' : 'checked'}><span>${D.EQUIP[q]}</span></label>`).join('')}</div></details>
     <h2>Rest timer</h2><div class="fold checks"><label><input type="checkbox" data-c="sound" ${st.settings.sound ? 'checked' : ''}>Beep when rest is over</label></div>
     <h2>Your data</h2><p class="soft">Your log is only on this device. Clearing browser data deletes it, so keep a backup.${st.lastBackup ? ' Last backup: ' + nice(st.lastBackup, 1) + '.' : ''}</p><div class="row"><button class="btn main" data-a="backup">Download backup</button><label class="btn" style="display:grid;place-items:center">Restore backup<input type="file" accept=".json,application/json" data-c="restore" style="position:absolute;opacity:0;width:1px;height:1px"></label></div><button class="text" style="color:var(--bad)" data-a="reset">Delete everything</button>
-    <h2>About</h2><p class="small soft">The weekly layouts and exercise lists follow “The Seven Movement Patterns” by Champion Coaching. Levels, starting weights, targets and drawings are this app’s own. They are general suggestions, not medical advice. Stop if something causes sharp pain.</p></div>`;
+    <h2>About</h2>${window.SEVEN_PREVIEW ? '' : `<p>${version ? 'Version ' + version : 'Seven'}</p><button class="btn full" style="margin-bottom:16px" data-a="update">Check for updates</button>`}<p class="small soft">The weekly layouts and exercise lists follow “The Seven Movement Patterns” by Champion Coaching. Levels, starting weights, targets and drawings are this app’s own. They are general suggestions, not medical advice. Stop if something causes sharp pain.</p></div>`;
   }
   function backup() { st.lastBackup = today(); save(); const u = URL.createObjectURL(new Blob([JSON.stringify(st, null, 1)], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = 'seven-backup-' + today() + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); toast('Backup downloaded'); if (tab !== 'workout') render(true); }
   let pending = null;
@@ -326,6 +328,7 @@
     wday: b => { const d = +b.dataset.d, i = draft.wd.indexOf(d); if (i >= 0) draft.wd.splice(i, 1); else { if (draft.wd.length >= draft.n) { toast('You picked ' + draft.n + ' days. Untick one first.'); return; } draft.wd.push(d); } if (draft.wd.length === draft.n) { draft.wd = E.orderDays(draft.wd); draft.start = nextDate(draft.wd[0]); } render(true); },
     level: b => { draft.level = +b.dataset.l; render(true); }, levelcheck: () => levelCheck(), lcpick: b => { draft.level = +b.dataset.l; closeSheet(); render(true); toast(D.STARTS[draft.level][0] + ' selected'); },
     build: () => { const base = { weekdays: draft.wd, level: draft.level, start: draft.start || nextDate(draft.wd[0]) }; if (st) { const lv = st.settings.level !== draft.level, n = st.settings.weekdays.length !== draft.wd.length; Object.assign(st.settings, base); if (lv || n) { st.plan = E.buildPlan(st); st.next = 0; } } else { st = STORE.clean({ settings: Object.assign({ missing: [], sound: true }, base) }); } draft = null; save(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); go('today'); },
+    update: async b => { if (!swReg) { toast('Updates need the installed app or the website'); return; } b.disabled = true; b.textContent = 'Checking…'; try { await swReg.update(); if (swReg.installing || swReg.waiting) toast('Updating…'); else { toast('You have the newest version'); b.disabled = false; b.textContent = 'Check for updates'; } } catch (e) { toast('No connection. Try again with internet.'); b.disabled = false; b.textContent = 'Check for updates'; } },
     pdfpage: b => { const c = $(`.pdfpage[data-n="${+b.dataset.n}"]`); if (c) c.scrollIntoView({ block: 'start' }); },
     pdf: b => { pdfWhich = b.dataset.v; go('pdf'); }, pdfremove: () => PDFSTORE.remove().then(() => { hasPdf = false; render(true); toast('Original guide removed'); }),
     planday: b => { planDay = +b.dataset.i; render(true); },
@@ -361,5 +364,11 @@
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render(true));
 
   render(); if (window.indexedDB) refreshPdf();
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.SEVEN_PREVIEW) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.SEVEN_PREVIEW) {
+    const sw = navigator.serviceWorker, had = !!sw.controller;
+    // a new version has taken over: show it now, or after the workout
+    sw.addEventListener('controllerchange', () => { if (!had) return; if (['workout', 'done', 'setup'].includes(tab) || sheet.open) updateReady = true; else location.reload(); });
+    sw.register('sw.js', { updateViaCache: 'none' }).then(reg => { swReg = reg; document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); }); }).catch(() => {});
+  }
+  if (window.caches && location.protocol.startsWith('http')) caches.keys().then(k => { version = Math.max(0, ...k.filter(x => /^seven-\d+$/.test(x)).map(x => +x.slice(6))); if (tab === 'settings') render(true); }).catch(() => {});
 })();
