@@ -1,0 +1,15 @@
+{
+  "name": "Seven: movement pattern training",
+  "short_name": "Seven",
+  "description": "Full-body workouts on seven movement patterns, with weight suggestions and progress.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F4F4C",
+  "theme_color": "#0F4F4C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
