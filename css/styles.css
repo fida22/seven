@@ -95,6 +95,7 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--bg); width:
 
 .pdfpage { position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #fff; margin: 0 0 14px; scroll-margin-top: 12px; } .pdfpage canvas { display: block; width: 100%; height: 100%; } .pdfpage .hit { position: absolute; border: 0; background: none; padding: 0; min-height: 0; border-radius: 8px; }
 
+.how { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px 8px; margin: 0 0 18px; } .how h2 { font-size: 19px; margin: 0 0 6px; } .how dl { margin: 0; } .how dl div { display: grid; grid-template-columns: 88px 1fr; gap: 10px; padding: 5px 0; font-size: 14.5px; line-height: 1.3; } .how dl div + div { border-top: 1px solid var(--line); } .how dt { font-weight: 600; } .how dd { margin: 0; }
 /* The level sheet: scrolls inside its own frame, so the headings stay in view */
 .sheet-scroll { overflow: auto; max-height: calc(100dvh - 190px); min-height: 260px; background: var(--card); margin-inline: -20px; border-block: 1px solid var(--line); overscroll-behavior-x: contain; } @media (min-width: 640px) { .sheet-scroll { border: 1px solid var(--line); border-radius: 16px; } }
 @media (min-width: 900px) { .sheet-scroll { width: min(1360px, 100vw - 48px); margin-inline: calc(50% - min(1360px, 100vw - 48px) / 2); } }

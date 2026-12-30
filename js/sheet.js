@@ -6,6 +6,13 @@
   const wrap = (label, cls, inner) => `<div class="sheet-scroll" tabindex="0" role="region" aria-label="${label}"><table class="sheet ${cls}">${inner}</table></div>`;
   const head = cols => `<thead><tr>${cols.map(c => `<th scope="col">${c}</th>`).join('')}</tr></thead>`;
   const tap = (o, p, k, id) => o.tap ? `<button data-a="info" data-ex="${id}" data-p="${p}" data-r="${role(p, k)}">${esc(D.EX[id].name)}</button>` : esc(D.EX[id].name);
+  /* Progressive overload in five lines. Keep in step with ROLES in data.js and suggest() in engine.js */
+  const HOW = [['Start', 'Pick a weight you could lift 2 more times.'],
+    ['Add reps', 'Same weight, one more rep each session. Compounds 8 to 10, accessories 10 to 12.'],
+    ['Add weight', 'Top reps in every set? Go up one step and back to the low reps. Accessories: do it twice first.'],
+    ['Level up', 'Hit the target two sessions in a row.'],
+    ['Struggling?', 'Missed reps twice in a row? Take off 10%.']];
+  const overload = () => `<section class="how"><h2>Progressive overload</h2><dl>${HOW.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl></section>`;
   /* Day plan: movements only, so it never goes out of date. days = column headings */
   function week(n, days) {
     const seen = {}, cols = D.TEMPLATES[n].map(l => l.split(' ').map(t => { const p = t.replace('*', ''), core = p === 'rot' || p === 'anti'; if (core) seen[p] = (seen[p] || 0) + 1; const k = t.endsWith('*') || (core && seen[p] % 2) || p === 'carry' ? 'compound' : 'accessory'; return [title(p, k), role(p, k)]; }));
@@ -22,5 +29,5 @@
         return `<td class="ex${now ? ' now' : ''}">${name}</td>${l < L.length - 1 ? `<td class="to">${esc(b)}</td>` : ''}`; }).join('')}</tr>`).join('')}</tbody>`; };
     return wrap('Levels', 'lvl', head(['Movement', 'Level 1', 'Move to Level 2 when', 'Level 2', 'Move to Level 3 when', 'Level 3', 'Move to Level 4 when', 'Level 4', 'Move to Level 5 when', 'Level 5']) + Object.keys(D.LEVELS_OF).filter(p => !o.only || p === o.only).map(p => Object.keys(D.LEVELS_OF[p]).map(k => block(p, k)).join('')).join(''));
   }
-  root.SHEET = { week, levels, title };
+  root.SHEET = { week, levels, title, overload };
 })(typeof window !== 'undefined' ? window : globalThis);
