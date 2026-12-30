@@ -177,16 +177,25 @@
     let n = 0; for (const { s, it } of history(st, id, true).reverse()) { n = reached(id, it, r, kg, reps) ? n + 1 : 0; if (n === 2) return { n, date: s.date }; }
     return { n };
   }
+  /* How close the last session was to the target, 0 to 1. Every rep counts, and one step of weight is worth
+     the whole rep range: 35 x 8, 35 x 9, 35 x 10, 40 x 8 ... so the bar rises when the weight goes up and the reps drop. */
+  function closeness(st, id, r, kg, it) {
+    const ex = D.EX[id], jump = ex.time ? 5 : 1, up = load(ex).down ? -1 : 1, range = (r.hi - r.lo) / jump + 1, s0 = startWeight(st, id), step = stepOf(st, ex) || 1;
+    const sets = doneSets(it).map(s => Math.max(0, Math.min(range, (s.r - r.lo) / jump + 1))).sort((a, b) => b - a).slice(0, r.sets);
+    const steps = w => Math.max(0, up * (w - s0) / step) * range, reps = sets.reduce((a, b) => a + b, 0) / r.sets;
+    return Math.max(0, Math.min(0.99, (steps(working(id, it)) + reps) / (steps(kg) + range)));
+  }
+  /* The bar: up to 94% on the way, 95% the first time at the target, 100% the second time in a row */
+  const bar = (n, close) => n >= 2 ? 1 : n ? 0.95 : Math.min(0.94, close * 0.95);
   function benchmark(st, slot) {
-    const id = slot.ex, ex = D.EX[id], l = load(ex), r = schemeFor(slot.role, id), next = nextUp(st, slot), h = history(st, id, true), side = ex.side ? ' each ' + ex.side : '';
+    const id = slot.ex, ex = D.EX[id], l = load(ex), r = schemeFor(slot.role, id), next = nextUp(st, slot), h = history(st, id, true), it = h.length ? h[0].it : null, last = it && { w: working(id, it), reps: doneSets(it).map(s => s.r) }, side = ex.side ? ' each ' + ex.side : '';
     if (!next) return { next: null, top: true, done: 0, frac: 1, text: 'Top level. Keep adding weight or reps' };
     if (l.none) { // no weight to add, so go past the usual reps
-      const reps = D.REPS[id] || r.hi + (ex.time ? 15 : 3), e = earned(st, id, r, null, reps), best = h.length ? Math.min(...doneSets(h[0].it).map(s => s.r)) : 0;
-      return { next, done: e.n, ready: e.n >= 2, frac: e.n >= 2 ? 1 : Math.min(1, best / reps) * 0.7 + e.n * 0.15, text: r.sets + ' × ' + effort(ex, reps) + side };
+      const reps = D.REPS[id] || r.hi + (ex.time ? 15 : 3), e = earned(st, id, r, null, reps), sum = it ? last.reps.map(x => Math.min(x, reps)).sort((a, b) => b - a).slice(0, r.sets).reduce((a, b) => a + b, 0) : 0;
+      return { next, last, done: e.n, ready: e.n >= 2, frac: bar(e.n, sum / (reps * r.sets)), text: r.sets + ' × ' + effort(ex, reps) + side };
     }
-    const kg = targetKg(st, id), e = earned(st, id, r, kg), s0 = startWeight(st, id), w = h.length ? working(id, h[0].it) : s0;
-    const f = s0 === kg ? (h.length ? 1 : 0) : Math.max(0, Math.min(1, (w - s0) / (kg - s0)));
-    return { next, kg, done: e.n, ready: e.n >= 2, frac: e.n >= 2 ? 1 : f * 0.7 + e.n * 0.15, text: r.sets + ' × ' + effort(ex, r.hi) + side + ' at ' + weightText(id, kg) };
+    const kg = targetKg(st, id), e = earned(st, id, r, kg);
+    return { next, kg, last, done: e.n, ready: e.n >= 2, frac: bar(e.n, it ? closeness(st, id, r, kg, it) : 0), text: r.sets + ' × ' + effort(ex, r.hi) + side + ' at ' + weightText(id, kg) };
   }
   /* Move every slot that uses this exercise in the same role */
   function advance(st, slot, to) {
